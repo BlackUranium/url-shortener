@@ -1,6 +1,12 @@
 from fastapi import FastAPI
 
-app = FastAPI()
+from .config import get_settings
+from .routers import meta
+
+settings = get_settings()
+
+app = FastAPI(title=settings.app_name, version="0.1.0")
+app.include_router(meta.router)
 
 
 @app.get("/")
