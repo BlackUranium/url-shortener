@@ -2,10 +2,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from . import models  # noqa: F401
 from .config import get_settings
 from .database import Base, engine
-from .routers import meta
+from .routers import links, meta, redirect
 
 settings = get_settings()
 
@@ -17,4 +16,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+
+app.include_router(links.router)
 app.include_router(meta.router)
+app.include_router(redirect.router)
