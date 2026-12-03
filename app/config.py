@@ -2,6 +2,15 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+RESERVED_SLUGS = {
+    "api",
+    "health",
+    "docs",
+    "redoc",
+    "openapi.json",
+    "favicon.ico",
+}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(

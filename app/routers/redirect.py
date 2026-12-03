@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..services import LinkNotFound, resolve_link
+from ..services import LinkExpired, LinkNotFound, resolve_link
 
 router = APIRouter(tags=["redirect"])
 
@@ -20,6 +20,11 @@ def redirect_to_target(slug: str, db: DbSessionDep) -> RedirectResponse:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Link tidak ditemukan.",
+        ) from None
+    except LinkExpired:
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail="Link sudah kadaluarsa.",
         ) from None
     return RedirectResponse(
         url=link.target_url,
