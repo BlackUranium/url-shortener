@@ -13,9 +13,7 @@ RESERVED_SLUGS = {
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=".env", env_prefix="SHORTENER_", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="SHORTENER_", extra="ignore")
 
     app_name: str = "URL Shortener API"
     base_url: str = "http://localhost:8000"

@@ -21,9 +21,7 @@ class LinkCreate(BaseModel):
         if value is None:
             return None
         if not SLUG_PATTERN.match(value):
-            raise ValueError(
-                "Slug harus 3-32 karakter dan hanya berisi huruf, angka, '-' atau '_'."
-            )
+            raise ValueError("Slug harus 3-32 karakter dan hanya berisi huruf, angka, '-' atau '_'.")
         if value.lower() in RESERVED_SLUGS:
             raise ValueError(f"Slug '{value}' tidak tersedia.")
         return value

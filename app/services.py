@@ -37,11 +37,7 @@ def create_link(
             else:
                 raise RuntimeError("Gagal membuat slug unik, coba lagi.")
 
-    expires_at = (
-        utcnow() + timedelta(days=expires_in_days)
-        if expires_in_days is not None
-        else None
-    )
+    expires_at = utcnow() + timedelta(days=expires_in_days) if expires_in_days is not None else None
     link = Link(target_url=target_url, slug=slug, expires_at=expires_at)
     db.add(link)
     try:
