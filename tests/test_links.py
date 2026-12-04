@@ -59,3 +59,11 @@ def test_list_and_delete(client):
 
     assert client.delete("/api/links/yts").status_code == 204
     assert client.get("/api/links/yts").status_code == 404
+
+
+def test_qr_endpoint_returns_png(client):
+    create_link(client, url="https://youtube.com", slug="yts")
+    response = client.get(f"/api/links/yts/qr")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("image/png")
+    assert response.content.startswith(b"\x89PNG")  # PNG file signature

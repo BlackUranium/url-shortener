@@ -3,6 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
+from ..qr import make_qr_png
 from ..database import get_db
 from ..schemas import LinkCreate, LinkRead
 from ..services import (
@@ -44,6 +46,24 @@ def list_all(
 ) -> list[LinkRead]:
     links = list_links(db, limit=limit, offset=offset)
     return [LinkRead.from_link(link) for link in links]
+
+
+@router.get("/{slug}/qr")
+def qr_code(slug: str, db: DbSessionDep) -> Response:
+    try:
+        link = get_link(db, slug=slug)
+    except LinkNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Link tidak ditemukan.",
+        ) from None
+
+    short_url = f"{get_settings().base_url.rstrip('/')}/{link.slug}"
+    png = make_qr_png(short_url)
+
+    return Response(
+        content=png, media_type="image/png", headers={"Content-Disposition": f'inline; filename="{slug}.png"'}
+    )
 
 
 @router.delete("/{slug}", status_code=status.HTTP_204_NO_CONTENT)
