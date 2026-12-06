@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 RESERVED_SLUGS = {
     "api",
+    "dashboard",
     "health",
     "docs",
     "redoc",

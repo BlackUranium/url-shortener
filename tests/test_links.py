@@ -67,3 +67,12 @@ def test_qr_endpoint_returns_png(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("image/png")
     assert response.content.startswith(b"\x89PNG")  # PNG file signature
+
+
+def test_dashboard_returns_html(client):
+    create_link(client, url="https://example.com", slug="dash-test")
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "dash-test" in response.text
+    assert "Total klik" in response.text

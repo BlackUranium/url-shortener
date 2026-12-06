@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · URL Shortener</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 2rem 1rem; min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0f172a; color: #e2e8f0;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+    .sub { color: #94a3b8; margin-bottom: 1.5rem; }
+    .stats { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 1rem 1.25rem; min-width: 180px;
+    }
+    .card .label { color: #94a3b8; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+    .card .value { font-size: 1.8rem; font-weight: 700; margin-top: .25rem; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 12px; overflow: hidden; }
+    th, td { padding: .75rem 1rem; text-align: left; border-bottom: 1px solid #334155; vertical-align: top; }
+    th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; background: #172033; }
+    tr:last-child td { border-bottom: none; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .slug { font-weight: 600; }
+    .muted { color: #94a3b8; font-size: .85rem; }
+    .target { max-width: 360px; overflow-wrap: anywhere; }
+    .badge { display: inline-block; padding: .15rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+    .ok { background: #064e3b; color: #6ee7b7; }
+    .exp { background: #4c0519; color: #fda4af; }
+    .empty { padding: 2rem; text-align: center; color: #94a3b8; }
+    .actions { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>URL Shortener</h1>
+    <div class="sub">Dashboard statistik — semua link yang pernah dibuat.</div>
+
+    <div class="stats">
+      <div class="card">
+        <div class="label">Total link</div>
+        <div class="value">{{ total_links }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Total klik</div>
+        <div class="value">{{ total_clicks }}</div>
+      </div>
+    </div>
+
+    {% if links %}
+    <table>
+      <thead>
+        <tr>
+          <th>Short link</th>
+          <th>Target</th>
+          <th>Klik</th>
+          <th>Status</th>
+          <th>Dibuat</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for link in links %}
+        <tr>
+          <td>
+            <a class="slug" href="{{ link.short_url }}" target="_blank" rel="noopener">{{ link.slug }}</a>
+          </td>
+          <td class="target">
+            <a href="{{ link.target_url }}" target="_blank" rel="noopener">{{ link.target_url }}</a>
+          </td>
+          <td>{{ link.clicks }}</td>
+          <td>
+            {% if link.is_expired %}
+            <span class="badge exp">expired</span>
+            {% else %}
+            <span class="badge ok">aktif</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ link.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td class="actions">
+            <a href="/api/links/{{ link.slug }}/qr">QR</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card empty">Belum ada link. Buat lewat POST /api/links dulu.</div>
+    {% endif %}
+  </div>
+</body>
+</html>
