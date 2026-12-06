@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     base_url: str = "http://localhost:8000"
     database_url: str = "sqlite:///./shortener.db"
     default_slug_length: int = 6
+    api_key: str = ""
 
 
 @lru_cache

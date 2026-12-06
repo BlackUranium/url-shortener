@@ -7,6 +7,7 @@ from ..config import get_settings
 from ..database import get_db
 from ..qr import make_qr_png
 from ..schemas import LinkCreate, LinkRead
+from ..security import apiKeyDep
 from ..services import (
     LinkNotFound,
     SlugAlreadyExists,
@@ -22,7 +23,7 @@ DbSessionDep = Annotated[Session, Depends(get_db)]
 
 
 @router.post("", response_model=LinkRead, status_code=status.HTTP_201_CREATED)
-def create(payload: LinkCreate, db: DbSessionDep) -> LinkRead:
+def create(payload: LinkCreate, db: DbSessionDep, _: apiKeyDep) -> LinkRead:
     try:
         link = create_link(
             db,
@@ -67,7 +68,7 @@ def qr_code(slug: str, db: DbSessionDep) -> Response:
 
 
 @router.delete("/{slug}", status_code=status.HTTP_204_NO_CONTENT)
-def remove(slug: str, db: DbSessionDep) -> Response:
+def remove(slug: str, db: DbSessionDep, _: apiKeyDep) -> Response:
     try:
         delete_link(db, slug=slug)
     except LinkNotFound:

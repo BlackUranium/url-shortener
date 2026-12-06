@@ -7,6 +7,7 @@ import pytest
 TEST_DB = Path(tempfile.mkdtemp(prefix="shortener-test-")) / "test.db"
 os.environ["SHORTENER_DATABASE_URL"] = f"sqlite:///{TEST_DB}"
 os.environ["SHORTENER_BASE_URL"] = "http://localhost:8000/hpgua"
+os.environ["SHORTENER_API_KEY"] = ""
 
 from fastapi.testclient import TestClient
 

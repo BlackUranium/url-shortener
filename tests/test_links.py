@@ -1,3 +1,40 @@
+from app.config import get_settings
+
+
+def test_write_requires_api_key_when_configured(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "api_key", "secret-key")
+
+    response = client.post("/api/links", json={"url": "https:example.com", "slug": "secure"})
+    assert response.status_code == 401
+    assert client.get("/api/links").status_code == 200
+
+
+def test_write_rejects_wrong_api_key(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "api_key", "secret-key")
+
+    response = client.post(
+        "/api/links",
+        json={"url": "https://example.com", "slug": "secure"},
+        headers={"x-API-Key": "key-yang-salah"},
+    )
+    assert response.status_code == 401
+
+
+def test_write_accepts_valid_api_key(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "api_key", "secret-key")
+    headers = {"x-API-Key": "secret-key"}
+
+    response = client.post(
+        "/api/links",
+        json={"url": "https://example.com", "slug": "secure"},
+        headers=headers,
+    )
+    assert response.status_code == 201
+
+    assert client.delete("/api/links/secure").status_code == 401
+    assert client.delete("/api/links/secure", headers=headers).status_code == 204
+
+
 def create_link(client, **payload):
     response = client.post("/api/links", json=payload)
     assert response.status_code == 201, response.text
