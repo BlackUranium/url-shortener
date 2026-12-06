@@ -9,3 +9,6 @@ __pycache__/
 dist/
 build/
 
+
+# file hasil generate manual
+*.png

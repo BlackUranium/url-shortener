@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..qr import make_qr_png
 from ..database import get_db
+from ..qr import make_qr_png
 from ..schemas import LinkCreate, LinkRead
 from ..services import (
     LinkNotFound,
