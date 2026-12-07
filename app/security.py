@@ -6,20 +6,22 @@ from fastapi import Depends, Header, HTTPException, status
 from .config import get_settings
 
 
+def is_valid_api_key(candidate: str | None) -> bool:
+    """Cek API Key. Kalau SHORTENER_API_KEY kosong, Auth dimatikan (mode dev)."""
+    expected = get_settings().api_key
+    if not expected:
+        return True
+    return candidate is not None and secrets.compare_digest(candidate, expected)
+
+
 def require_api_key(
     x_api_key: Annotated[str | None, Header()] = None,
 ) -> None:
-    """Validasi header x-API-Key untuk endpoint tulis.
-    kalau SHORTENER_API_KEY kosong, autentikasi dimatikan mode (development)."""
-    expected = get_settings().api_key
-    if not expected:
-        return
-
-    if x_api_key is None or not secrets.compare_digest(x_api_key, expected):
+    if not is_valid_api_key(x_api_key):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="API key tidak valid.",
-            headers={"WWW-Authenticate": "ApiKey"},
+            headers={"WWW-Authenticate": "Apikey"},
         )
 
 

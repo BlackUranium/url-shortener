@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./shortener.db"
     default_slug_length: int = 6
     api_key: str = ""
+    session_secret: str = ""
 
 
 @lru_cache

@@ -12,3 +12,4 @@ build/
 
 # file hasil generate manual
 *.png
+.vscode/

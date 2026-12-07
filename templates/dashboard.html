@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · URL Shortener</title>
   <style>
+    
     * { box-sizing: border-box; }
     body {
       margin: 0; padding: 2rem 1rem; min-height: 100vh;
@@ -35,6 +36,22 @@
     .exp { background: #4c0519; color: #fda4af; }
     .empty { padding: 2rem; text-align: center; color: #94a3b8; }
     .actions { white-space: nowrap; }
+    .alert { background:#4c0519; color:#fda4af; border:1px solid #881337; padding:.75rem 1rem; border-radius:10px; margin-bottom:1rem; }
+    form.create { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-bottom:.75rem; }
+    form.create input {
+      flex:1 1 180px; padding:.65rem .8rem; border-radius:10px; border:1px solid #334155;
+      background:#0f172a; color:#e2e8f0; font:inherit;
+    }
+    form.create input:focus { outline:2px solid #38bdf8; border-color:transparent; }
+    button {
+      padding:.65rem 1rem; border-radius:10px; border:0; font:inherit; font-weight:600;
+      background:#38bdf8; color:#0b1220; cursor:pointer;
+    }
+    button:hover { background:#7dd3fc; }
+    form.logout { margin-bottom:1rem; }
+    button.ghost { background:transparent; color:#94a3b8; border:1px solid #334155; }
+    button.ghost:hover { color:#e2e8f0; border-color:#475569; }
+    .login-cta { display:flex; gap:.5rem; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:1rem; }
   </style>
 </head>
 <body>
@@ -52,7 +69,25 @@
         <div class="value">{{ total_clicks }}</div>
       </div>
     </div>
+ {% if error %}<div class="alert">{{ error }}</div>{% endif %}
 
+    {% if authed %}
+    <form class="create" method="post" action="/dashboard/create">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="url" type="url" placeholder="https://contoh.com/halaman-panjang" required>
+      <input name="slug" type="text" placeholder="slug (opsional)" pattern="[A-Za-z0-9_-]{3,32}">
+      <input name="expires_in_days" type="number" min="1" max="3650" placeholder="expired (hari)">
+      <button type="submit">Buat link</button>
+    </form>
+    <form class="logout" method="post" action="/dashboard/logout">
+      <button type="submit" class="ghost">Logout</button>
+    </form>
+    {% else %}
+    <div class="card login-cta">
+      <span>Mau bikin link dari sini?</span>
+      <a href="/dashboard/login">Login pakai API key →</a>
+    </div>
+    {% endif %}
     {% if links %}
     <table>
       <thead>

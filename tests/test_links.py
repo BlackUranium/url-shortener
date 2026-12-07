@@ -1,3 +1,5 @@
+import re
+
 from app.config import get_settings
 
 
@@ -53,6 +55,57 @@ def test_create_link_generates_slug(client):
     assert body["short_url"] == f"http://localhost:8000/hpgua/{body['slug']}"
     assert body["clicks"] == 0
     assert body["is_expired"] is False
+
+
+CSRF_RE = re.compile(r'name="csrf" value="([^"]+)"')
+
+
+def extract_csrf(html: str) -> str:
+    match = CSRF_RE.search(html)
+    assert match is not None
+    return match.group(1)
+
+
+def test_dashboard_login_page(client):
+    response = client.get("/dashboard/login")
+    assert "Login dashboard" in response.text
+    assert extract_csrf(response.text)
+    assert response.status_code == 200
+
+
+def test_dashboard_create_requires_login(client):
+    response = client.post(
+        "/dashboard/create",
+        data={"url": "https://example.com", "slug": "from-form"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/dashboard/login"
+
+
+def test_dashboard_login_then_create(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "api_key", "secret-key")
+
+    csrf = extract_csrf(client.get("/dashboard/login").text)
+
+    salah = client.post("/dashboard/login", data={"api_key": "salah", "csrf": csrf})
+    assert salah.status_code == 401
+
+    masuk = client.post(
+        "/dashboard/login", data={"api_key": "secret-key", "csrf": csrf}, follow_redirects=False
+    )
+    assert masuk.status_code == 303
+    assert masuk.headers["location"] == "/dashboard"
+
+    csrf = extract_csrf(client.get("/dashboard").text)
+    buat = client.post(
+        "/dashboard/create",
+        data={"url": "https://example.com", "slug": "from-form", "csrf": csrf},
+        follow_redirects=False,
+    )
+    assert buat.status_code == 303
+
+    assert client.get("/api/links/from-form").status_code == 200
 
 
 def test_create_link_with_custom_slug(client):
