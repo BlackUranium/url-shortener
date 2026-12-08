@@ -1,0 +1,5 @@
+[deploy]
+healthcheckPath = "/ping"
+healthcheckTimeout = 60
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
