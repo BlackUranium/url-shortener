@@ -3,7 +3,13 @@
 API sederhana untuk memendekkan URL, menghitung klik, dan mengatur masa berlaku link.
 Dibuat pakai FastAPI, SQLAlchemy, dan SQLite.
 
-![CI](https://github.com/BlackUranium/url-shortener/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/BlackUranium/url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackUranium/url-shortener/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/live%20demo-online-brightgreen)](https://url-shortener-production-841c415a.up.railway.app/dashboard)
+
+**Live demo:** <https://url-shortener-production-841c415a.up.railway.app/dashboard>
+**API docs:** <https://url-shortener-production-841c415a.up.railway.app/docs>
+
+> Free plan Railway bisa tidur saat idle — request pertama kadang butuh beberapa detik.
 
 ## Fitur
 
@@ -114,6 +120,21 @@ Repo ini sudah punya `Dockerfile`, jadi Railway tinggal build otomatis.
 
 5. **Settings → Networking → Generate Domain**, lalu sesuaikan `SHORTENER_BASE_URL` dengan domain tersebut dan redeploy.
 6. Cek `https://<domain>/ping`, `/dashboard`, dan `/docs`.
+
+Lewat CLI, langkah 3–5 kira-kira begini:
+
+```bash
+railway link
+railway volume add --mount-path /data
+railway variables --set "SHORTENER_API_KEY=<random>" \
+  --set "SHORTENER_SESSION_SECRET=<random>" \
+  --set "SHORTENER_DATABASE_URL=sqlite:////data/shortener.db"
+railway domain --port 8080   # domain harus ngarah ke port tempat uvicorn dengar
+railway variables --set "SHORTENER_BASE_URL=https://<domain-yang-muncul>"
+railway logs -n 30
+```
+
+> Port: Railway meng-inject `PORT=8080`, dan `CMD` di `Dockerfile` memakai `${PORT:-8000}`, jadi uvicorn dengar di **8080**. Domain publik harus diarahkan ke port itu (atau dibiarkan auto-detect); kalau tidak, browser dapat **502**.
 
 Generate secret:
 
